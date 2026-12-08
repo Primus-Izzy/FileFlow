@@ -5,42 +5,63 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FileFlow - File Manager</title>
-    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Google Sans', sans-serif; font-size: 14px; line-height: 1.5; color: #202124; background-color: #ffffff; }
+        body { font-family: 'Google Sans', Roboto, Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #202124; background-color: #ffffff; }
         .container { padding: 16px; max-width: 100%; }
-        .header { text-align: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e8eaed; }
+        .header { text-align: center; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #e8eaed; }
         .header h1 { font-size: 20px; font-weight: 500; color: #1a73e8; margin-bottom: 4px; }
         .header p { font-size: 12px; color: #5f6368; }
         .tabs { display: flex; border-bottom: 1px solid #e8eaed; margin-bottom: 20px; }
-        .tab { flex: 1; padding: 12px 8px; text-align: center; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-weight: 500; font-size: 12px; }
+        .tab { flex: 1; padding: 12px 8px; text-align: center; cursor: pointer; border: none; border-bottom: 2px solid transparent; background: none; transition: all 0.2s; font-weight: 500; font-size: 12px; font-family: inherit; color: #3c4043; }
         .tab:hover { background-color: #f8f9fa; }
         .tab.active { color: #1a73e8; border-bottom-color: #1a73e8; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
         .form-group { margin-bottom: 16px; }
         .form-label { display: block; font-weight: 500; margin-bottom: 6px; font-size: 13px; color: #3c4043; }
-        .form-input, .form-select { width: 100%; padding: 8px 12px; border: 1px solid #dadce0; border-radius: 4px; font-size: 13px; transition: border-color 0.2s; }
+        .form-input, .form-select { width: 100%; padding: 8px 12px; border: 1px solid #dadce0; border-radius: 4px; font-size: 13px; font-family: inherit; transition: border-color 0.2s; background: #ffffff; }
         .form-input:focus, .form-select:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2); }
-        .btn { padding: 8px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        .input-group { display: flex; gap: 8px; }
+        .input-group .form-input { flex: 1; min-width: 0; }
+        .help-text { font-size: 12px; color: #5f6368; margin-top: 4px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
         .btn-primary { background-color: #1a73e8; color: white; }
         .btn-primary:hover { background-color: #1557b0; }
         .btn-secondary { background-color: #f8f9fa; color: #3c4043; border: 1px solid #dadce0; }
         .btn-secondary:hover { background-color: #e8f0fe; }
         .btn-success { background-color: #34a853; color: white; }
         .btn-success:hover { background-color: #2d9643; }
+        .btn-danger { background-color: #d93025; color: white; }
+        .btn-danger:hover { background-color: #b3261e; }
         .btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn-full { width: 100%; justify-content: center; }
+        .btn-small { padding: 4px 10px; font-size: 12px; }
         .operations-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-        .operation-card { border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .operation-card { border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; text-align: center; cursor: pointer; transition: all 0.2s; background: #ffffff; font-family: inherit; font-size: 13px; color: #202124; }
         .operation-card:hover { border-color: #1a73e8; background-color: #f8f9fa; }
         .operation-card.selected { border-color: #1a73e8; background-color: #e8f0fe; }
+        .browser { border: 1px solid #dadce0; border-radius: 6px; padding: 10px; margin-bottom: 16px; background: #f8f9fa; }
+        .browser-title { font-weight: 500; font-size: 13px; margin-bottom: 6px; word-break: break-word; }
+        .browser-list { max-height: 220px; overflow-y: auto; background: #ffffff; border: 1px solid #e8eaed; border-radius: 4px; margin-bottom: 8px; }
+        .folder-row { display: block; width: 100%; text-align: left; padding: 6px 10px; border: none; border-bottom: 1px solid #f1f3f4; background: none; cursor: pointer; font-size: 13px; font-family: inherit; color: #202124; word-break: break-word; }
+        .folder-row:hover { background: #e8f0fe; }
+        .browser-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .muted { color: #5f6368; font-size: 12px; }
         .material-icons { font-size: 18px; }
         .hidden { display: none !important; }
-        .success { background-color: #e6f4ea; color: #137333; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
-        .error { background-color: #fce8e6; color: #d93025; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
+        .success { background-color: #e6f4ea; color: #137333; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; word-break: break-word; }
+        .error { background-color: #fce8e6; color: #c5221f; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; word-break: break-word; }
+        .warning { background-color: #fef7e0; color: #8a5300; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; word-break: break-word; }
+        .info { background-color: #e8f0fe; color: #1967d2; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
+        .warning ul, .error ul { margin: 4px 0 0 16px; }
+        .confirm-box { background: #fef7e0; border-radius: 6px; padding: 10px; margin-bottom: 12px; font-size: 13px; color: #3c4043; word-break: break-word; }
+        .confirm-box .browser-actions { margin-top: 8px; }
+        .confirm-list { max-height: 180px; overflow-y: auto; margin: 8px 0 0; padding: 6px 8px 6px 24px; background: #ffffff; border: 1px solid #f1e3b5; border-radius: 4px; font-size: 12px; }
+        .confirm-problems { margin: 6px 0 0 16px; font-size: 12px; color: #8a5300; }
+        .no-icon-font .material-icons { display: none !important; }
     </style>
 </head>
 <body>
@@ -50,16 +71,32 @@
             <p>Google Drive File Management</p>
         </div>
 
-        <div class="tabs">
-            <div class="tab active" onclick="switchTab('list')">List Files</div>
-            <div class="tab" onclick="switchTab('operations')">Operations</div>
-            <div class="tab" onclick="switchTab('organize')">Organize</div>
+        <div class="tabs" role="tablist">
+            <button type="button" class="tab active" data-tab="list" role="tab" onclick="switchTab('list')">List Files</button>
+            <button type="button" class="tab" data-tab="operations" role="tab" onclick="switchTab('operations')">Operations</button>
+            <button type="button" class="tab" data-tab="organize" role="tab" onclick="switchTab('organize')">Organize</button>
+        </div>
+
+        <div id="status-message" role="status" aria-live="polite"></div>
+
+        <!-- Folder browser, shared by the List and Organize tabs -->
+        <div id="folder-browser" class="browser hidden">
+            <div class="browser-title" id="browser-title">My Drive</div>
+            <div class="browser-list" id="browser-list"></div>
+            <div class="browser-actions">
+                <button type="button" class="btn btn-secondary btn-small" id="browser-up" onclick="browseUp()">Up</button>
+                <button type="button" class="btn btn-primary btn-small" onclick="useBrowsedFolder()">Use This Folder</button>
+                <button type="button" class="btn btn-secondary btn-small" onclick="closeBrowser()">Close</button>
+            </div>
         </div>
 
         <div id="list-tab" class="tab-content active">
             <div class="form-group">
-                <label class="form-label" for="folder-id">Folder ID (leave empty for root):</label>
-                <input type="text" class="form-input" id="folder-id" placeholder="Enter folder ID or leave empty">
+                <label class="form-label" for="folder-id">Folder (leave empty for My Drive):</label>
+                <div class="input-group">
+                    <input type="text" class="form-input" id="folder-id" placeholder="Folder link or ID">
+                    <button type="button" class="btn btn-secondary btn-small" onclick="openBrowser('folder-id')">Browse</button>
+                </div>
             </div>
             <div class="form-group">
                 <label style="display: flex; align-items: center; gap: 8px;">
@@ -68,166 +105,402 @@
                 </label>
             </div>
             <div class="form-group">
-                <button class="btn btn-primary btn-full" onclick="listFiles()">
+                <label class="form-label" for="file-types">Only these types (optional):</label>
+                <input type="text" class="form-input" id="file-types" placeholder="e.g. pdf, docx, image, spreadsheet">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="max-items">Maximum items:</label>
+                <input type="number" class="form-input" id="max-items" value="500" min="1" max="5000">
+            </div>
+            <div class="form-group">
+                <button type="button" class="btn btn-primary btn-full" id="list-btn" onclick="listFiles()">
                     <i class="material-icons">list</i>
                     List Files
                 </button>
+                <div class="help-text">The files are listed in a new sheet, with empty Target Folder, New Name and Delete Confirm columns for the Operations tab.</div>
             </div>
         </div>
 
         <div id="operations-tab" class="tab-content">
+            <div class="info">Operations use the active sheet: one row per file, with its File ID (as written by List Files). Only rows you fill in are changed, and you see the exact list before anything happens.</div>
             <div class="operations-grid">
-                <div class="operation-card" onclick="selectOperation('move')">
+                <button type="button" class="operation-card" data-operation="move" onclick="selectOperation('move')">
                     <i class="material-icons">drive_file_move</i><br>Move Files
-                </div>
-                <div class="operation-card" onclick="selectOperation('copy')">
+                </button>
+                <button type="button" class="operation-card" data-operation="copy" onclick="selectOperation('copy')">
                     <i class="material-icons">file_copy</i><br>Copy Files
-                </div>
-                <div class="operation-card" onclick="selectOperation('rename')">
+                </button>
+                <button type="button" class="operation-card" data-operation="rename" onclick="selectOperation('rename')">
                     <i class="material-icons">edit</i><br>Rename Files
-                </div>
-                <div class="operation-card" onclick="selectOperation('delete')">
-                    <i class="material-icons">delete</i><br>Delete Files
-                </div>
+                </button>
+                <button type="button" class="operation-card" data-operation="trash" onclick="selectOperation('trash')">
+                    <i class="material-icons">delete</i><br>Move to Trash
+                </button>
             </div>
             <div id="operation-config" class="hidden">
+                <div class="muted" id="operation-help" style="margin-bottom: 12px;"></div>
                 <div class="form-group">
                     <label class="form-label" for="file-id-column">File ID Column:</label>
-                    <input type="text" class="form-input" id="file-id-column" value="File ID">
+                    <input type="text" class="form-input operation-field" id="file-id-column" value="File ID">
                 </div>
                 <div id="move-config" class="hidden">
                     <div class="form-group">
                         <label class="form-label" for="target-folder-column">Target Folder Column:</label>
-                        <input type="text" class="form-input" id="target-folder-column" value="Target Folder">
+                        <input type="text" class="form-input operation-field" id="target-folder-column" value="Target Folder">
+                        <div class="help-text">Folder IDs or links. Rows without a target folder are skipped.</div>
                     </div>
                 </div>
                 <div id="rename-config" class="hidden">
                     <div class="form-group">
                         <label class="form-label" for="new-name-column">New Name Column:</label>
-                        <input type="text" class="form-input" id="new-name-column" value="New Name">
+                        <input type="text" class="form-input operation-field" id="new-name-column" value="New Name">
+                        <div class="help-text" id="new-name-help">Rows without a new name are skipped.</div>
+                    </div>
+                </div>
+                <div id="trash-config" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label" for="confirm-column">Confirmation Column:</label>
+                        <input type="text" class="form-input operation-field" id="confirm-column" value="Delete Confirm">
+                        <div class="help-text">Only rows with DELETE typed in this column are moved to the Drive trash (you can restore them from the trash for 30 days).</div>
+                    </div>
+                </div>
+                <div id="operation-confirm" class="confirm-box hidden">
+                    <div id="operation-confirm-text"></div>
+                    <ol class="confirm-list" id="operation-confirm-items"></ol>
+                    <ul class="confirm-problems hidden" id="operation-confirm-problems"></ul>
+                    <div class="browser-actions">
+                        <button type="button" class="btn btn-danger btn-small" id="confirm-run-btn" onclick="runOperation()">Yes, Run It</button>
+                        <button type="button" class="btn btn-secondary btn-small" onclick="cancelOperation()">Cancel</button>
                     </div>
                 </div>
                 <div class="form-group">
-                    <button class="btn btn-success btn-full" onclick="executeOperation()">
+                    <button type="button" class="btn btn-success btn-full" id="execute-btn" onclick="executeOperation()">
                         <i class="material-icons">play_arrow</i>
                         Execute Operation
                     </button>
+                    <div class="help-text">Shows the items that will change and asks you to confirm.</div>
                 </div>
             </div>
+            <div id="operation-results"></div>
         </div>
 
         <div id="organize-tab" class="tab-content">
+            <div class="info">Creates the folders named in the active sheet, one per row. Use / for nested folders (for example Clients/Acme). Folders that already exist are reused.</div>
             <div class="form-group">
                 <label class="form-label" for="folder-name-column">Folder Name Column:</label>
                 <input type="text" class="form-input" id="folder-name-column" value="Folder Name">
             </div>
             <div class="form-group">
-                <button class="btn btn-primary btn-full" onclick="createFolders()">
+                <label class="form-label" for="parent-folder-column">Parent Folder Column (optional):</label>
+                <input type="text" class="form-input" id="parent-folder-column" value="Parent Folder ID">
+                <div class="help-text">A folder ID or link per row. Empty cells use the folder below.</div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="default-parent">Create in (leave empty for My Drive):</label>
+                <div class="input-group">
+                    <input type="text" class="form-input" id="default-parent" placeholder="Folder link or ID">
+                    <button type="button" class="btn btn-secondary btn-small" onclick="openBrowser('default-parent')">Browse</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <button type="button" class="btn btn-primary btn-full" id="create-btn" onclick="createFolders()">
                     <i class="material-icons">create_new_folder</i>
                     Create Folders
                 </button>
+                <div class="help-text">The folder IDs are written to a "Folder ID" column.</div>
             </div>
+            <div id="organize-results"></div>
         </div>
-
-        <div id="status-message"></div>
     </div>
 
     <script>
         function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
+        const OPERATION_HELP = {
+            move: 'Moves each file or folder to the folder in the Target Folder column.',
+            copy: 'Copies each file to the folder in the Target Folder column, named after the New Name column when it is filled in. Rows already marked "Copied" in FileFlow Result are skipped.',
+            rename: 'Renames each file or folder to the name in the New Name column.',
+            trash: 'Moves each file or folder marked DELETE to the Drive trash. A trashed folder takes everything inside it along.'
+        };
         let selectedOperation = null;
+        let pendingPlan = null;
+        let browserTarget = null;
+        let browserFolder = { id: '', parentId: '', isRoot: true };
+        let busy = false;
+        let messageTimer = null;
+
+        function el(id) {
+            return document.getElementById(id);
+        }
+
+        // Confirmations, results and errors can appear below the visible part of the sidebar.
+        function reveal(element) {
+            if (element && element.scrollIntoView) element.scrollIntoView({ block: 'nearest' });
+        }
 
         function switchTab(tabName) {
-            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            event.target.classList.add('active');
-            document.getElementById(tabName + '-tab').classList.add('active');
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === tabName));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.toggle('active', content.id === tabName + '-tab'));
+            closeBrowser();
+            cancelOperation();
         }
 
-        function listFiles() {
-            const config = {
-                folderId: document.getElementById('folder-id').value.trim() || 'root',
-                includeSubfolders: document.getElementById('include-subfolders').checked
-            };
+        function setBusy(value) {
+            busy = value;
+            ['list-btn', 'execute-btn', 'confirm-run-btn', 'create-btn'].forEach(id => {
+                el(id).disabled = value;
+            });
+        }
 
+        // Folder browser
+        function openBrowser(targetId) {
+            browserTarget = targetId;
+            loadFolder(el(targetId).value.trim());
+        }
+
+        function loadFolder(folder) {
+            el('folder-browser').classList.remove('hidden');
+            el('browser-list').innerHTML = '<div class="muted" style="padding: 8px;">Loading folders...</div>';
             google.script.run
-                .withSuccessHandler((result) => {
+                .withSuccessHandler(renderFolder)
+                .withFailureHandler(error => {
+                    el('browser-list').innerHTML = '';
+                    onServerError(error);
+                })
+                .browseFolder({ folder: folder });
+        }
+
+        function renderFolder(result) {
+            if (!result.success) {
+                el('browser-list').innerHTML = '';
+                showMessage(result.error, 'error');
+                return;
+            }
+            browserFolder = result;
+            el('browser-title').textContent = result.name;
+            el('browser-up').disabled = result.isRoot;
+            const list = el('browser-list');
+            list.textContent = '';
+            if (!result.subfolders.length) {
+                list.innerHTML = '<div class="muted" style="padding: 8px;">No subfolders.</div>';
+                return;
+            }
+            result.subfolders.forEach(folder => {
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'folder-row';
+                row.textContent = folder.name;
+                row.addEventListener('click', () => loadFolder(folder.id));
+                list.appendChild(row);
+            });
+        }
+
+        function browseUp() {
+            if (!browserFolder.isRoot) loadFolder(browserFolder.parentId);
+        }
+
+        function useBrowsedFolder() {
+            if (browserTarget) el(browserTarget).value = browserFolder.isRoot ? '' : browserFolder.id;
+            showMessage('Folder chosen: ' + browserFolder.name, 'success');
+            closeBrowser();
+        }
+
+        function closeBrowser() {
+            el('folder-browser').classList.add('hidden');
+        }
+
+        // List
+        function listFiles() {
+            if (busy) return;
+            const config = {
+                folder: el('folder-id').value.trim(),
+                includeSubfolders: el('include-subfolders').checked,
+                fileTypes: el('file-types').value.trim(),
+                maxItems: Number(el('max-items').value)
+            };
+            setBusy(true);
+            showMessage('Listing files. Large folders can take a few minutes...', 'info', true);
+            google.script.run
+                .withSuccessHandler(result => {
+                    setBusy(false);
                     if (result.success) {
-                        google.script.run
-                            .withSuccessHandler((writeResult) => {
-                                if (writeResult.success) {
-                                    showMessage(`Listed ${result.files.length} files from ${result.folderName}`, 'success');
-                                } else {
-                                    showMessage('Error writing to sheet: ' + writeResult.error, 'error');
-                                }
-                            })
-                            .withFailureHandler(onError)
-                            .writeFilesToSheet(result.files, { clearSheet: true });
+                        showMessage(result.message, result.truncated ? 'warning' : 'success');
                     } else {
-                        showMessage('Error listing files: ' + result.error, 'error');
+                        showMessage(result.error, 'error');
                     }
                 })
-                .withFailureHandler(onError)
-                .listFiles(config);
+                .withFailureHandler(onServerError)
+                .listFilesToSheet(config);
         }
 
+        // Operations
         function selectOperation(operation) {
-            document.querySelectorAll('.operation-card').forEach(card => card.classList.remove('selected'));
-            event.target.classList.add('selected');
             selectedOperation = operation;
-            
-            document.getElementById('operation-config').classList.remove('hidden');
-            document.getElementById('move-config').classList.toggle('hidden', operation !== 'move');
-            document.getElementById('rename-config').classList.toggle('hidden', operation !== 'rename');
+            document.querySelectorAll('.operation-card').forEach(card => card.classList.toggle('selected', card.dataset.operation === operation));
+            el('operation-config').classList.remove('hidden');
+            el('operation-help').textContent = OPERATION_HELP[operation];
+            el('move-config').classList.toggle('hidden', operation !== 'move' && operation !== 'copy');
+            el('rename-config').classList.toggle('hidden', operation !== 'rename' && operation !== 'copy');
+            el('trash-config').classList.toggle('hidden', operation !== 'trash');
+            el('new-name-help').textContent = operation === 'copy' ? 'Optional: copies keep the original name when this cell is empty.' : 'Rows without a new name are skipped.';
+            cancelOperation();
+        }
+
+        function operationConfig() {
+            return {
+                operation: selectedOperation,
+                fileIdColumn: el('file-id-column').value.trim(),
+                targetFolderColumn: el('target-folder-column').value.trim(),
+                newNameColumn: el('new-name-column').value.trim(),
+                confirmColumn: el('confirm-column').value.trim()
+            };
         }
 
         function executeOperation() {
+            if (busy) return;
             if (!selectedOperation) {
                 showMessage('Please select an operation first.', 'error');
                 return;
             }
-
-            const config = {
-                fileIdColumn: document.getElementById('file-id-column').value
-            };
-
-            if (selectedOperation === 'move') {
-                config.targetFolderColumn = document.getElementById('target-folder-column').value;
-                google.script.run.withSuccessHandler(onOperationComplete).withFailureHandler(onError).moveFiles(config);
-            } else if (selectedOperation === 'rename') {
-                config.newNameColumn = document.getElementById('new-name-column').value;
-                google.script.run.withSuccessHandler(onOperationComplete).withFailureHandler(onError).renameFiles(config);
-            }
+            cancelOperation();
+            setBusy(true);
+            showMessage('Checking the rows in Drive...', 'info', true);
+            el('operation-results').innerHTML = '';
+            google.script.run
+                .withSuccessHandler(showPreview)
+                .withFailureHandler(onServerError)
+                .previewFileOperation(operationConfig());
         }
 
-        function createFolders() {
-            const config = {
-                folderNameColumn: document.getElementById('folder-name-column').value
-            };
-            
+        // The confirmation lists exactly what the run will change; the run acts on that plan only.
+        function showPreview(result) {
+            setBusy(false);
+            clearMessage();
+            if (!result.success) {
+                showMessage(result.error, 'error');
+                return;
+            }
+            if (!result.count) {
+                renderResult(el('operation-results'), { success: true, message: result.message, errors: result.problems, warn: true });
+                return;
+            }
+            pendingPlan = result.plan;
+            el('operation-confirm-text').textContent = result.message;
+            const list = el('operation-confirm-items');
+            list.textContent = '';
+            result.items.forEach(item => {
+                const entry = document.createElement('li');
+                entry.textContent = 'Row ' + item.row + ': ' + item.text;
+                list.appendChild(entry);
+            });
+            const problems = el('operation-confirm-problems');
+            problems.textContent = '';
+            (result.problems || []).forEach(problem => {
+                const entry = document.createElement('li');
+                entry.textContent = problem;
+                problems.appendChild(entry);
+            });
+            problems.classList.toggle('hidden', !(result.problems || []).length);
+            el('operation-confirm').classList.remove('hidden');
+            reveal(el('operation-confirm'));
+        }
+
+        function cancelOperation() {
+            pendingPlan = null;
+            el('operation-confirm').classList.add('hidden');
+        }
+
+        function runOperation() {
+            if (busy || !pendingPlan) return;
+            const plan = pendingPlan;
+            cancelOperation();
+            setBusy(true);
+            showMessage('Working. Large sheets can take a few minutes...', 'info', true);
             google.script.run
-                .withSuccessHandler(onOperationComplete)
-                .withFailureHandler(onError)
+                .withSuccessHandler(result => {
+                    setBusy(false);
+                    clearMessage();
+                    renderResult(el('operation-results'), result);
+                })
+                .withFailureHandler(onServerError)
+                .applyFileOperation(plan);
+        }
+
+        // Organize
+        function createFolders() {
+            if (busy) return;
+            const config = {
+                folderNameColumn: el('folder-name-column').value.trim(),
+                parentFolderColumn: el('parent-folder-column').value.trim(),
+                defaultParent: el('default-parent').value.trim()
+            };
+            setBusy(true);
+            el('organize-results').innerHTML = '';
+            showMessage('Creating folders...', 'info', true);
+            google.script.run
+                .withSuccessHandler(result => {
+                    setBusy(false);
+                    clearMessage();
+                    renderResult(el('organize-results'), result);
+                })
+                .withFailureHandler(onServerError)
                 .createFolders(config);
         }
 
-        function onOperationComplete(result) {
-            if (result.success) {
-                const operation = Object.keys(result).find(key => key !== 'success' && key !== 'errors');
-                showMessage(`Operation completed: ${result[operation]} items processed`, 'success');
-            } else {
-                showMessage('Operation failed: ' + result.error, 'error');
+        function renderResult(box, result) {
+            const errors = result.errors || [];
+            const cssClass = !result.success ? 'error' : errors.length || result.notProcessed || result.changed || result.warn ? 'warning' : 'success';
+            let html = '<div class="' + cssClass + '">' + escapeHtml(result.success ? result.message : result.error);
+            if (errors.length) html += '<ul>' + errors.map(error => '<li>' + escapeHtml(error) + '</li>').join('') + '</ul>';
+            box.innerHTML = html + '</div>';
+            reveal(box);
+        }
+
+        // Messages
+        function showMessage(message, type, persistent) {
+            const cssClass = ['success', 'error', 'warning'].indexOf(type) >= 0 ? type : 'info';
+            el('status-message').innerHTML = '<div class="' + cssClass + '">' + escapeHtml(message) + '</div>';
+            if (messageTimer) clearTimeout(messageTimer);
+            messageTimer = type === 'error' || type === 'warning' || persistent ? null : setTimeout(clearMessage, 6000);
+            if (cssClass === 'error' || cssClass === 'warning') reveal(el('status-message'));
+        }
+
+        function clearMessage() {
+            if (messageTimer) clearTimeout(messageTimer);
+            messageTimer = null;
+            el('status-message').innerHTML = '';
+        }
+
+        function onServerError(error) {
+            setBusy(false);
+            showMessage((error && error.message) || String(error), 'error');
+        }
+
+        // A confirmation is only valid for the settings it was made with.
+        document.querySelectorAll('.operation-field').forEach(field => field.addEventListener('input', cancelOperation));
+
+        // When the icon font cannot load (for example on a restricted network), icon names such as
+        // "drive_file_move" would show as text. A hidden probe with a long icon name tells whether the
+        // font is there; if not, the icons are hidden.
+        window.addEventListener('load', function () {
+            function checkIconFont() {
+                var probe = document.createElement('span');
+                probe.className = 'material-icons';
+                probe.textContent = 'settings_applications';
+                probe.style.cssText = 'position: absolute; left: -9999px; top: 0; font-size: 24px; visibility: hidden;';
+                document.body.appendChild(probe);
+                var missing = probe.getBoundingClientRect().width > 48;
+                document.body.removeChild(probe);
+                document.documentElement.classList.toggle('no-icon-font', missing);
             }
-        }
-
-        function showMessage(message, type) {
-            document.getElementById('status-message').innerHTML = `<div class="${type}">${escapeHtml(message)}</div>`;
-            setTimeout(() => document.getElementById('status-message').innerHTML = '', 5000);
-        }
-
-        function onError(error) {
-            showMessage('Error: ' + error.toString(), 'error');
-        }
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(checkIconFont);
+                // The font may still be arriving: check again whenever fonts finish loading.
+                document.fonts.addEventListener('loadingdone', checkIconFont);
+            } else {
+                checkIconFont();
+            }
+        });
     </script>
 </body>
 </html>

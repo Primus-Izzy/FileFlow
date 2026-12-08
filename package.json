@@ -1,0 +1,35 @@
+{
+  "name": "fileflow",
+  "displayName": "FileFlow",
+  "version": "1.1.0",
+  "private": true,
+  "description": "List any Google Drive folder in a sheet, then move, copy, rename or trash the files you mark in bulk after checking the exact list, and create folders from a list.",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://primus-izzy.github.io/FileFlow/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Primus-Izzy/FileFlow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Primus-Izzy/FileFlow/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node tools/check-addon.mjs src",
+    "test": "node --test \"test/*.test.mjs\"",
+    "test:ui": "node --test \"test-ui/*.test.mjs\"",
+    "deploy": "node tools/deploy.mjs"
+  },
+  "devDependencies": {
+    "@google/clasp": "^3.4.1",
+    "@types/google-apps-script": "^2.0.18",
+    "acorn": "^8.19.0",
+    "acorn-walk": "^8.3.5",
+    "globals": "^15.15.0",
+    "playwright": "^1.63.0",
+    "typescript": "^5.9.3"
+  }
+}
