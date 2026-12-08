@@ -5,7 +5,7 @@
 
 function onOpen() {
   const ui = SpreadsheetApp.getUi();
-  ui.createMenu('FileFlow')
+  ui.createAddonMenu()
     .addItem('Open File Manager', 'showSidebar')
     .addSeparator()
     .addItem('List Files', 'quickListFiles')
@@ -82,23 +82,25 @@ function collectFiles(folder, files, fileTypes, includeSubfolders, maxFiles) {
   while (folderFiles.hasNext() && files.length < maxFiles) {
     const file = folderFiles.next();
     
+    // getMimeType() reads metadata; getBlob() would download the whole file.
+    const mimeType = file.getMimeType();
+
     // Check file type filter
     if (fileTypes.length > 0) {
-      const mimeType = file.getBlob().getContentType();
       const extension = file.getName().split('.').pop().toLowerCase();
-      
-      if (!fileTypes.some(type => 
+
+      if (!fileTypes.some(type =>
         mimeType.includes(type) || extension === type.toLowerCase()
       )) {
         continue;
       }
     }
-    
+
     files.push({
       id: file.getId(),
       name: file.getName(),
       url: file.getUrl(),
-      mimeType: file.getBlob().getContentType(),
+      mimeType: mimeType,
       size: file.getSize(),
       lastUpdated: file.getLastUpdated(),
       owner: file.getOwner() ? file.getOwner().getEmail() : 'Unknown',
@@ -228,18 +230,12 @@ function moveFiles(config) {
       try {
         const file = DriveApp.getFileById(fileId);
         const targetFolder = DriveApp.getFolderById(targetFolderId);
-        const currentParents = file.getParents();
-        
-        // Remove from current folders
-        while (currentParents.hasNext()) {
-          const parent = currentParents.next();
-          parent.removeFile(file);
-        }
-        
-        // Add to target folder
-        targetFolder.addFile(file);
+
+        // moveTo() replaces the deprecated removeFile/addFile pair and moves
+        // the file out of all of its current parents in one call.
+        file.moveTo(targetFolder);
         moved++;
-        
+
       } catch (error) {
         errors.push(`Row ${i + 1}: ${error.toString()}`);
       }
@@ -288,18 +284,15 @@ function copyFiles(config) {
       try {
         const file = DriveApp.getFileById(fileId);
         const targetFolder = DriveApp.getFolderById(targetFolderId);
-        
-        const copiedFile = file.makeCopy(newName || file.getName());
-        
-        // Remove from root and add to target folder
-        const rootFolder = DriveApp.getRootFolder();
-        if (rootFolder.getFiles().hasNext()) {
-          rootFolder.removeFile(copiedFile);
-        }
-        targetFolder.addFile(copiedFile);
-        
+
+        // makeCopy(name, destination) creates the copy directly in the target
+        // folder. The previous version copied beside the original and then
+        // gated the fix on an unrelated root-folder check, so copies landed in
+        // the wrong place.
+        file.makeCopy(newName || file.getName(), targetFolder);
+
         copied++;
-        
+
       } catch (error) {
         errors.push(`Row ${i + 1}: ${error.toString()}`);
       }
@@ -532,13 +525,10 @@ function organizeFiles(rules) {
         while (files.hasNext()) {
           const file = files.next();
           
-          // Move file to target folder
-          const parents = file.getParents();
-          while (parents.hasNext()) {
-            parents.next().removeFile(file);
-          }
-          targetFolder.addFile(file);
-          
+          // Move file to target folder (moveTo replaces the deprecated
+          // removeFile/addFile pair).
+          file.moveTo(targetFolder);
+
           organized++;
         }
         
@@ -590,7 +580,8 @@ function analyzeFolder(folder) {
     stats.totalFiles++;
     stats.totalSize += file.getSize();
     
-    const mimeType = file.getBlob().getContentType();
+    // Metadata read — getBlob() would download every file in the folder.
+    const mimeType = file.getMimeType();
     stats.fileTypes[mimeType] = (stats.fileTypes[mimeType] || 0) + 1;
     
     const lastUpdated = file.getLastUpdated();
@@ -643,4 +634,16 @@ function quickCreateFolders() {
 
 function include(filename) {
   return HtmlService.createHtmlOutputFromFile(filename).getContent();
+}
+
+/**
+ * Runs once, the moment the add-on is installed.
+ *
+ * Without this the menu only appears the next time the file is opened, so a
+ * new user installs the add-on, looks at an unchanged spreadsheet, and
+ * reasonably concludes it is broken. onOpen builds the same menu, so this
+ * simply runs it now.
+ */
+function onInstall(e) {
+  onOpen(e);
 }
