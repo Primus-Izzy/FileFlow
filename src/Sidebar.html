@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FileFlow - File Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Google Sans', sans-serif; font-size: 14px; line-height: 1.5; color: #202124; background-color: #ffffff; }
+        .container { padding: 16px; max-width: 100%; }
+        .header { text-align: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e8eaed; }
+        .header h1 { font-size: 20px; font-weight: 500; color: #1a73e8; margin-bottom: 4px; }
+        .header p { font-size: 12px; color: #5f6368; }
+        .tabs { display: flex; border-bottom: 1px solid #e8eaed; margin-bottom: 20px; }
+        .tab { flex: 1; padding: 12px 8px; text-align: center; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-weight: 500; font-size: 12px; }
+        .tab:hover { background-color: #f8f9fa; }
+        .tab.active { color: #1a73e8; border-bottom-color: #1a73e8; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-weight: 500; margin-bottom: 6px; font-size: 13px; color: #3c4043; }
+        .form-input, .form-select { width: 100%; padding: 8px 12px; border: 1px solid #dadce0; border-radius: 4px; font-size: 13px; transition: border-color 0.2s; }
+        .form-input:focus, .form-select:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2); }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-primary { background-color: #1a73e8; color: white; }
+        .btn-primary:hover { background-color: #1557b0; }
+        .btn-secondary { background-color: #f8f9fa; color: #3c4043; border: 1px solid #dadce0; }
+        .btn-secondary:hover { background-color: #e8f0fe; }
+        .btn-success { background-color: #34a853; color: white; }
+        .btn-success:hover { background-color: #2d9643; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-full { width: 100%; justify-content: center; }
+        .operations-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+        .operation-card { border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .operation-card:hover { border-color: #1a73e8; background-color: #f8f9fa; }
+        .operation-card.selected { border-color: #1a73e8; background-color: #e8f0fe; }
+        .material-icons { font-size: 18px; }
+        .hidden { display: none !important; }
+        .success { background-color: #e6f4ea; color: #137333; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
+        .error { background-color: #fce8e6; color: #d93025; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="material-icons" style="vertical-align: middle; margin-right: 8px;">folder</i>FileFlow</h1>
+            <p>Google Drive File Management</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('list')">List Files</div>
+            <div class="tab" onclick="switchTab('operations')">Operations</div>
+            <div class="tab" onclick="switchTab('organize')">Organize</div>
+        </div>
+
+        <div id="list-tab" class="tab-content active">
+            <div class="form-group">
+                <label class="form-label">Folder ID (leave empty for root):</label>
+                <input type="text" class="form-input" id="folder-id" placeholder="Enter folder ID or leave empty">
+            </div>
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 8px;">
+                    <input type="checkbox" id="include-subfolders" checked>
+                    Include subfolders
+                </label>
+            </div>
+            <div class="form-group">
+                <button class="btn btn-primary btn-full" onclick="listFiles()">
+                    <i class="material-icons">list</i>
+                    List Files
+                </button>
+            </div>
+        </div>
+
+        <div id="operations-tab" class="tab-content">
+            <div class="operations-grid">
+                <div class="operation-card" onclick="selectOperation('move')">
+                    <i class="material-icons">drive_file_move</i><br>Move Files
+                </div>
+                <div class="operation-card" onclick="selectOperation('copy')">
+                    <i class="material-icons">file_copy</i><br>Copy Files
+                </div>
+                <div class="operation-card" onclick="selectOperation('rename')">
+                    <i class="material-icons">edit</i><br>Rename Files
+                </div>
+                <div class="operation-card" onclick="selectOperation('delete')">
+                    <i class="material-icons">delete</i><br>Delete Files
+                </div>
+            </div>
+            <div id="operation-config" class="hidden">
+                <div class="form-group">
+                    <label class="form-label">File ID Column:</label>
+                    <input type="text" class="form-input" id="file-id-column" value="File ID">
+                </div>
+                <div id="move-config" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label">Target Folder Column:</label>
+                        <input type="text" class="form-input" id="target-folder-column" value="Target Folder">
+                    </div>
+                </div>
+                <div id="rename-config" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label">New Name Column:</label>
+                        <input type="text" class="form-input" id="new-name-column" value="New Name">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-success btn-full" onclick="executeOperation()">
+                        <i class="material-icons">play_arrow</i>
+                        Execute Operation
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="organize-tab" class="tab-content">
+            <div class="form-group">
+                <label class="form-label">Folder Name Column:</label>
+                <input type="text" class="form-input" id="folder-name-column" value="Folder Name">
+            </div>
+            <div class="form-group">
+                <button class="btn btn-primary btn-full" onclick="createFolders()">
+                    <i class="material-icons">create_new_folder</i>
+                    Create Folders
+                </button>
+            </div>
+        </div>
+
+        <div id="status-message"></div>
+    </div>
+
+    <script>
+        let selectedOperation = null;
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        function listFiles() {
+            const config = {
+                folderId: document.getElementById('folder-id').value.trim() || 'root',
+                includeSubfolders: document.getElementById('include-subfolders').checked
+            };
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (result.success) {
+                        google.script.run
+                            .withSuccessHandler((writeResult) => {
+                                if (writeResult.success) {
+                                    showMessage(`Listed ${result.files.length} files from ${result.folderName}`, 'success');
+                                } else {
+                                    showMessage('Error writing to sheet: ' + writeResult.error, 'error');
+                                }
+                            })
+                            .withFailureHandler(onError)
+                            .writeFilesToSheet(result.files, { clearSheet: true });
+                    } else {
+                        showMessage('Error listing files: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .listFiles(config);
+        }
+
+        function selectOperation(operation) {
+            document.querySelectorAll('.operation-card').forEach(card => card.classList.remove('selected'));
+            event.target.classList.add('selected');
+            selectedOperation = operation;
+            
+            document.getElementById('operation-config').classList.remove('hidden');
+            document.getElementById('move-config').classList.toggle('hidden', operation !== 'move');
+            document.getElementById('rename-config').classList.toggle('hidden', operation !== 'rename');
+        }
+
+        function executeOperation() {
+            if (!selectedOperation) {
+                showMessage('Please select an operation first.', 'error');
+                return;
+            }
+
+            const config = {
+                fileIdColumn: document.getElementById('file-id-column').value
+            };
+
+            if (selectedOperation === 'move') {
+                config.targetFolderColumn = document.getElementById('target-folder-column').value;
+                google.script.run.withSuccessHandler(onOperationComplete).withFailureHandler(onError).moveFiles(config);
+            } else if (selectedOperation === 'rename') {
+                config.newNameColumn = document.getElementById('new-name-column').value;
+                google.script.run.withSuccessHandler(onOperationComplete).withFailureHandler(onError).renameFiles(config);
+            }
+        }
+
+        function createFolders() {
+            const config = {
+                folderNameColumn: document.getElementById('folder-name-column').value
+            };
+            
+            google.script.run
+                .withSuccessHandler(onOperationComplete)
+                .withFailureHandler(onError)
+                .createFolders(config);
+        }
+
+        function onOperationComplete(result) {
+            if (result.success) {
+                const operation = Object.keys(result).find(key => key !== 'success' && key !== 'errors');
+                showMessage(`Operation completed: ${result[operation]} items processed`, 'success');
+            } else {
+                showMessage('Operation failed: ' + result.error, 'error');
+            }
+        }
+
+        function showMessage(message, type) {
+            document.getElementById('status-message').innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => document.getElementById('status-message').innerHTML = '', 5000);
+        }
+
+        function onError(error) {
+            showMessage('Error: ' + error.toString(), 'error');
+        }
+    </script>
+</body>
+</html>
