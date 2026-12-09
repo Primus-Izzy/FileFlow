@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.2.0 - 2026-12-09
+
+FileFlow no longer asks for access to your whole Google Drive. It now uses the narrower `drive.file` permission: it can open only the files and folders you pick in the Google file picker, and the folders it creates itself. Details are in [TESTING.md](TESTING.md).
+
+### Changed
+
+- **Permission**: `https://www.googleapis.com/auth/drive` (see, edit and delete all your Drive files) is replaced by `https://www.googleapis.com/auth/drive.file` (only the files you pick and the ones FileFlow creates). `drive.file` is not a restricted scope, so publishing FileFlow no longer needs the yearly security assessment Google requires for restricted scopes.
+- **List Files** (sidebar and menu) opens the Google file picker. Select the files and folders to list, several at once with Shift-click or Ctrl-click (Cmd-click on a Mac); they are listed in a new sheet, "Picked Files", with the same columns as before. A picked folder is listed as one row, without its contents: to list the files inside a folder, open the folder in the picker and select them. The type filter still works.
+- The **Folder Path** column shows only the folders FileFlow can open (folders you picked or it created); it is empty when it cannot see the folder a file is in. The **Parent ID** column is filled in as before.
+- **Create Folders** creates folders in My Drive, or in a parent folder you pick. A per-row **Parent Folder ID** must be a folder you picked or that FileFlow created.
+- **Create Folders** now skips rows that already have a **Folder ID**, so running it again creates no duplicates; a new row with the same path reuses the folders FileFlow made for an earlier row. (FileFlow can no longer search your Drive for a folder with the same name.)
+- When an operation has to leave a row out (for example a file FileFlow cannot open), the reason is written to the row's **FileFlow Result** cell as "Not done: ..." as soon as you click Execute Operation, as well as listed in the sidebar. Nothing else in the sheet or in Drive changes before you confirm.
+- Rows with a file or folder FileFlow cannot open get a plain message instead of Drive's error, for example "FileFlow can only open files and folders you pick or that it created. Use "Pick files and folders" to give it access."
+- About shows version 1.2 and explains what FileFlow can open.
+
+### Added
+
+- **Pick files and folders** button on the List Files tab, **Pick target folder** on the Operations tab (Move and Copy) and **Pick parent folder** on the Organize tab. The last two write the picked folder's ID into the selected rows of the sheet (the column is added when it is missing).
+- The picker dialog (`src/Picker.html`). The add-on's publisher sets it up once with two script properties, `PICKER_API_KEY` and `PICKER_APP_ID`; until then the dialog says so. Problems in the dialog (picker not set up, picker blocked, a file picked where a folder is needed, picked items FileFlow could not open) are shown as plain text, and the picker can be opened again.
+
+### Removed
+
+- Listing a folder's contents, including subfolders, and listing all of My Drive: `drive.file` does not allow FileFlow to see what is inside a folder or to search Drive.
+- The folder browser and the folder box on the List Files tab, the **Include subfolders** and **Maximum items** options, and the folder prompt of the List Files menu item (it opens the picker instead).
+- The **Create in** box (default parent folder) on the Organize tab: select the rows and use **Pick parent folder** instead. Rows with an empty parent are created in My Drive.
+- Reusing folders that already existed in Drive but were not created by FileFlow for that sheet.
+- Server functions `listFilesToSheet` and `browseFolder`, replaced by `showPicker`, `getPickerConfig` and `usePickedItems`.
+
 ## 1.1.0 - 2026-12-08
 
 Built on the owner's latest version. Details, with the owner's line numbers, are in [TESTING.md](TESTING.md).

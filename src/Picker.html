@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FileFlow - Pick from Google Drive</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Google Sans', Roboto, Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #202124; background-color: #ffffff; }
+        .container { padding: 16px; }
+        .info, .success, .warning, .error { padding: 8px 12px; border-radius: 4px; font-size: 13px; margin-bottom: 12px; word-break: break-word; }
+        .info { background-color: #e8f0fe; color: #1967d2; }
+        .success { background-color: #e6f4ea; color: #137333; }
+        .warning { background-color: #fef7e0; color: #8a5300; }
+        .error { background-color: #fce8e6; color: #c5221f; }
+        .help-text { font-size: 12px; color: #5f6368; margin-bottom: 12px; }
+        .problems { max-height: 200px; overflow-y: auto; margin: 0 0 12px 18px; font-size: 12px; color: #8a5300; word-break: break-word; }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; }
+        .btn-primary { background-color: #1a73e8; color: #ffffff; }
+        .btn-primary:hover { background-color: #1557b0; }
+        .btn-secondary { background-color: #f8f9fa; color: #3c4043; border: 1px solid #dadce0; }
+        .btn-secondary:hover { background-color: #e8f0fe; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body data-settings="<?= settings ?>">
+    <div class="container">
+        <div id="picker-status" class="info" role="status" aria-live="polite">Opening the Google file picker...</div>
+        <p class="help-text" id="picker-hint"></p>
+        <ul class="problems hidden" id="picker-problems"></ul>
+        <div class="actions">
+            <button type="button" class="btn btn-primary hidden" id="picker-reopen-btn" onclick="openPicker()">Open the picker again</button>
+            <button type="button" class="btn btn-secondary" id="picker-close-btn" onclick="closeDialog()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // The Google Picker for FileFlow. With the drive.file scope FileFlow can open only what the
+        // user picks here (and what it creates). The page gets the user's OAuth token, the API key
+        // and the app ID from getPickerConfig() each time it builds the picker and hands the token
+        // to the picker only: it is never shown, logged or kept. The picked items (ID, name, type
+        // and link only) go to usePickedItems(), which reads names and types from Drive again.
+        // All messages are set with textContent.
+        const settings = readSettings();
+        let pickerApiLoaded = false;
+        let working = false;
+
+        function readSettings() {
+            let parsed = {};
+            try {
+                parsed = JSON.parse(document.body.dataset.settings || '{}') || {};
+            } catch (error) {
+                parsed = {};
+            }
+            return {
+                request: parsed.request && typeof parsed.request === 'object' ? parsed.request : { purpose: 'list' },
+                foldersOnly: parsed.foldersOnly === true,
+                multiselect: parsed.multiselect === true,
+                maxItems: Math.max(1, Number(parsed.maxItems) || 1),
+                // As in Google's Apps Script sample, the picker fills the dialog minus 2 pixels for the border.
+                width: Number(parsed.width) || 600,
+                height: Number(parsed.height) || 425,
+                hint: String(parsed.hint || '')
+            };
+        }
+
+        function el(id) {
+            return document.getElementById(id);
+        }
+
+        function showStatus(message, type) {
+            const box = el('picker-status');
+            box.className = ['success', 'warning', 'error'].indexOf(type) >= 0 ? type : 'info';
+            box.textContent = message;
+        }
+
+        function showProblems(problems) {
+            const list = el('picker-problems');
+            list.textContent = '';
+            (problems || []).forEach(problem => {
+                const entry = document.createElement('li');
+                entry.textContent = String(problem);
+                list.appendChild(entry);
+            });
+            list.classList.toggle('hidden', !(problems || []).length);
+        }
+
+        function errorMessage(error) {
+            return String((error && error.message) || error || 'Something went wrong.');
+        }
+
+        /** An error: shown as text; canRetry offers to open the picker again. */
+        function showError(error, canRetry) {
+            working = false;
+            showStatus(errorMessage(error), 'error');
+            el('picker-reopen-btn').classList.toggle('hidden', !(canRetry && pickerApiLoaded));
+        }
+
+        function closeDialog() {
+            google.script.host.close();
+        }
+
+        /** api.js has loaded: load the picker library. */
+        function onApiLoad() {
+            gapi.load('picker', {
+                callback: onPickerApiLoad,
+                onerror: () => showError(new Error('The Google file picker could not be loaded. Close this window and try again.')),
+                timeout: 20000,
+                ontimeout: () => showError(new Error('The Google file picker took too long to load. Close this window and try again.'))
+            });
+        }
+
+        function onApiLoadError() {
+            showError(new Error('The Google file picker could not be loaded. Check your internet connection (and any browser extension that blocks apis.google.com), then close this window and try again.'));
+        }
+
+        function onPickerApiLoad() {
+            pickerApiLoaded = true;
+            openPicker();
+        }
+
+        /** Gets a fresh token, key and app ID from the server and shows the picker. */
+        function openPicker() {
+            if (!pickerApiLoaded || working) return;
+            el('picker-reopen-btn').classList.add('hidden');
+            showProblems([]);
+            showStatus('Opening the Google file picker...', 'info');
+            google.script.run
+                .withSuccessHandler(createPicker)
+                .withFailureHandler(error => showError(error, false))
+                .getPickerConfig();
+        }
+
+        function createPicker(config) {
+            if (!config || !config.token || !config.apiKey || !config.appId) {
+                showError(new Error('The Google file picker could not be opened. Close this window and try again.'), true);
+                return;
+            }
+            let builder = new google.picker.PickerBuilder()
+                .addView(driveView(false))
+                .hideTitleBar()
+                .setOAuthToken(config.token)
+                .setDeveloperKey(config.apiKey)
+                .setAppId(config.appId)
+                .setOrigin(google.script.host.origin)
+                .setSize(settings.width - 2, settings.height - 2)
+                .setCallback(pickerCallback);
+            // A second view for the user's shared drives, where the picker library offers it.
+            const sharedDrives = driveView(true);
+            if (sharedDrives && google.picker.Feature.SUPPORT_DRIVES) {
+                builder = builder.addView(sharedDrives).enableFeature(google.picker.Feature.SUPPORT_DRIVES);
+            } else {
+                builder = builder.enableFeature(google.picker.Feature.NAV_HIDDEN);
+            }
+            if (settings.multiselect) builder = builder.enableFeature(google.picker.Feature.MULTISELECT_ENABLED).setMaxItems(settings.maxItems);
+            builder.build().setVisible(true);
+            showStatus(settings.foldersOnly ? 'Pick a folder in the Google file picker.' : 'Pick files and folders in the Google file picker.', 'info');
+        }
+
+        /** A Drive view of files and folders (folders only when a folder is wanted); sharedDrives: of the shared drives. */
+        function driveView(sharedDrives) {
+            const view = new google.picker.DocsView(google.picker.ViewId.DOCS);
+            if (sharedDrives) {
+                if (typeof view.setEnableDrives !== 'function') return null;
+                view.setEnableDrives(true);
+            }
+            view.setIncludeFolders(true).setSelectFolderEnabled(true).setMode(google.picker.DocsViewMode.LIST);
+            if (settings.foldersOnly) view.setMimeTypes('application/vnd.google-apps.folder');
+            return view;
+        }
+
+        /** Picker callback: sends the picked items (ID, name, type and link only) to the server. */
+        function pickerCallback(data) {
+            const action = data[google.picker.Response.ACTION];
+            if (action === google.picker.Action.CANCEL) {
+                closeDialog();
+                return;
+            }
+            if (action !== google.picker.Action.PICKED) return;
+            const items = (data[google.picker.Response.DOCUMENTS] || []).map(doc => ({
+                id: String(doc[google.picker.Document.ID] || ''),
+                name: String(doc[google.picker.Document.NAME] || ''),
+                mimeType: String(doc[google.picker.Document.MIME_TYPE] || ''),
+                url: String(doc[google.picker.Document.URL] || '')
+            }));
+            working = true;
+            showStatus(settings.request.purpose === 'list'
+                ? 'Listing ' + (items.length === 1 ? '1 item' : items.length + ' items') + '...'
+                : 'Setting the folder...', 'info');
+            google.script.run
+                .withSuccessHandler(showResult)
+                .withFailureHandler(error => showError(error, true))
+                .usePickedItems(settings.request, items);
+        }
+
+        /** Done without problems: the dialog closes (the spreadsheet shows the result). */
+        function showResult(result) {
+            working = false;
+            if (result && result.success && !(result.problems || []).length) {
+                closeDialog();
+                return;
+            }
+            if (!result || !result.success) {
+                showError(new Error((result && result.error) || 'Nothing was changed.'), true);
+            } else {
+                showStatus(result.message, 'warning');
+            }
+            showProblems(result && result.problems);
+        }
+
+        el('picker-hint').textContent = settings.hint;
+    </script>
+    <script src="https://apis.google.com/js/api.js" onload="onApiLoad()" onerror="onApiLoadError()"></script>
+</body>
+</html>

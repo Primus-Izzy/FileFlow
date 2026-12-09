@@ -654,6 +654,7 @@ export function createServices(env) {
   };
   function driveObj(f) {
     if (f._proxy) return f._proxy;
+    const emailOf = e => String(e?.getEmail?.() ?? e).trim();
     const impl = {
       getId: () => f.id,
       getName: () => f.name,
@@ -665,15 +666,46 @@ export function createServices(env) {
       getDateCreated: () => new realm.Date(f.created.getTime()),
       getLastUpdated: () => new realm.Date(f.updated.getTime()),
       getSize: () => (f.blob ? f.blob._buffer().length : 0),
-      getOwner: () => makeUser(env.user.email),
+      getOwner: () => {
+        if (f.owner === null) return null;
+        if (typeof f.owner === 'string' && f.owner) return makeUser(f.owner);
+        return makeUser(env.user.email);
+      },
       getEditors: () => realm.Array.from(f.editors.map(makeUser)),
       getViewers: () => realm.Array.from(f.viewers.map(makeUser)),
-      addEditor: e => (f.editors.push(String(e?.getEmail?.() ?? e)), state.sharing.push({ file: f.id, role: 'editor', user: String(e) }), f._proxy),
-      addViewer: e => (f.viewers.push(String(e?.getEmail?.() ?? e)), state.sharing.push({ file: f.id, role: 'viewer', user: String(e) }), f._proxy),
+      addEditor: e => {
+        const email = emailOf(e);
+        if (!f.editors.includes(email)) f.editors.push(email);
+        f.viewers = f.viewers.filter(v => v !== email);
+        state.sharing.push({ file: f.id, role: 'editor', user: email });
+        return f._proxy;
+      },
+      addViewer: e => {
+        const email = emailOf(e);
+        if (f.editors.includes(email) || f.viewers.includes(email)) return f._proxy;
+        f.viewers.push(email);
+        state.sharing.push({ file: f.id, role: 'viewer', user: email });
+        return f._proxy;
+      },
       addEditors: list => (list.forEach(e => impl.addEditor(e)), f._proxy),
       addViewers: list => (list.forEach(e => impl.addViewer(e)), f._proxy),
-      removeEditor: () => f._proxy,
-      removeViewer: () => f._proxy,
+      removeEditor: e => {
+        const email = emailOf(e);
+        const wasEditor = f.editors.includes(email);
+        const wasViewer = f.viewers.includes(email);
+        f.editors = f.editors.filter(x => x !== email);
+        f.viewers = f.viewers.filter(x => x !== email);
+        if (wasEditor || wasViewer) state.removedSharing.push({ file: f.id, role: 'editor', user: email });
+        return f._proxy;
+      },
+      removeViewer: e => {
+        const email = emailOf(e);
+        if (f.editors.includes(email)) return f._proxy;
+        if (!f.viewers.includes(email)) return f._proxy;
+        f.viewers = f.viewers.filter(x => x !== email);
+        state.removedSharing.push({ file: f.id, role: 'viewer', user: email });
+        return f._proxy;
+      },
       setSharing: (access, permission) => {
         f.sharing = { access: String(access), permission: String(permission) };
         state.sharing.push({ file: f.id, access: String(access), permission: String(permission) });

@@ -179,6 +179,7 @@ export function createAddonRuntime(srcDir, options = {}) {
     sleeps: [],
     created: [],
     sharing: [],
+    removedSharing: [],
     charts: [],
     images: [],
     merges: [],

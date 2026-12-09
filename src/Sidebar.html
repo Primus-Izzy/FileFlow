@@ -24,8 +24,6 @@
         .form-label { display: block; font-weight: 500; margin-bottom: 6px; font-size: 13px; color: #3c4043; }
         .form-input, .form-select { width: 100%; padding: 8px 12px; border: 1px solid #dadce0; border-radius: 4px; font-size: 13px; font-family: inherit; transition: border-color 0.2s; background: #ffffff; }
         .form-input:focus, .form-select:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2); }
-        .input-group { display: flex; gap: 8px; }
-        .input-group .form-input { flex: 1; min-width: 0; }
         .help-text { font-size: 12px; color: #5f6368; margin-top: 4px; }
         .btn { padding: 8px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
         .btn-primary { background-color: #1a73e8; color: white; }
@@ -43,12 +41,7 @@
         .operation-card { border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; text-align: center; cursor: pointer; transition: all 0.2s; background: #ffffff; font-family: inherit; font-size: 13px; color: #202124; }
         .operation-card:hover { border-color: #1a73e8; background-color: #f8f9fa; }
         .operation-card.selected { border-color: #1a73e8; background-color: #e8f0fe; }
-        .browser { border: 1px solid #dadce0; border-radius: 6px; padding: 10px; margin-bottom: 16px; background: #f8f9fa; }
-        .browser-title { font-weight: 500; font-size: 13px; margin-bottom: 6px; word-break: break-word; }
-        .browser-list { max-height: 220px; overflow-y: auto; background: #ffffff; border: 1px solid #e8eaed; border-radius: 4px; margin-bottom: 8px; }
-        .folder-row { display: block; width: 100%; text-align: left; padding: 6px 10px; border: none; border-bottom: 1px solid #f1f3f4; background: none; cursor: pointer; font-size: 13px; font-family: inherit; color: #202124; word-break: break-word; }
-        .folder-row:hover { background: #e8f0fe; }
-        .browser-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .button-row { display: flex; gap: 8px; flex-wrap: wrap; }
         .muted { color: #5f6368; font-size: 12px; }
         .material-icons { font-size: 18px; }
         .hidden { display: none !important; }
@@ -58,7 +51,7 @@
         .info { background-color: #e8f0fe; color: #1967d2; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
         .warning ul, .error ul { margin: 4px 0 0 16px; }
         .confirm-box { background: #fef7e0; border-radius: 6px; padding: 10px; margin-bottom: 12px; font-size: 13px; color: #3c4043; word-break: break-word; }
-        .confirm-box .browser-actions { margin-top: 8px; }
+        .confirm-box .button-row { margin-top: 8px; }
         .confirm-list { max-height: 180px; overflow-y: auto; margin: 8px 0 0; padding: 6px 8px 6px 24px; background: #ffffff; border: 1px solid #f1e3b5; border-radius: 4px; font-size: 12px; }
         .confirm-problems { margin: 6px 0 0 16px; font-size: 12px; color: #8a5300; }
         .no-icon-font .material-icons { display: none !important; }
@@ -79,50 +72,25 @@
 
         <div id="status-message" role="status" aria-live="polite"></div>
 
-        <!-- Folder browser, shared by the List and Organize tabs -->
-        <div id="folder-browser" class="browser hidden">
-            <div class="browser-title" id="browser-title">My Drive</div>
-            <div class="browser-list" id="browser-list"></div>
-            <div class="browser-actions">
-                <button type="button" class="btn btn-secondary btn-small" id="browser-up" onclick="browseUp()">Up</button>
-                <button type="button" class="btn btn-primary btn-small" onclick="useBrowsedFolder()">Use This Folder</button>
-                <button type="button" class="btn btn-secondary btn-small" onclick="closeBrowser()">Close</button>
-            </div>
-        </div>
-
         <div id="list-tab" class="tab-content active">
-            <div class="form-group">
-                <label class="form-label" for="folder-id">Folder (leave empty for My Drive):</label>
-                <div class="input-group">
-                    <input type="text" class="form-input" id="folder-id" placeholder="Folder link or ID">
-                    <button type="button" class="btn btn-secondary btn-small" onclick="openBrowser('folder-id')">Browse</button>
-                </div>
-            </div>
-            <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="include-subfolders" checked>
-                    Include subfolders
-                </label>
-            </div>
+            <div class="info">FileFlow can open only the files and folders you pick in the Google file picker, and the folders it creates. It never sees the rest of your Drive.</div>
             <div class="form-group">
                 <label class="form-label" for="file-types">Only these types (optional):</label>
                 <input type="text" class="form-input" id="file-types" placeholder="e.g. pdf, docx, image, spreadsheet">
+                <div class="help-text">Picked files of other types, and picked folders, are left out.</div>
             </div>
             <div class="form-group">
-                <label class="form-label" for="max-items">Maximum items:</label>
-                <input type="number" class="form-input" id="max-items" value="500" min="1" max="5000">
-            </div>
-            <div class="form-group">
-                <button type="button" class="btn btn-primary btn-full" id="list-btn" onclick="listFiles()">
+                <button type="button" class="btn btn-primary btn-full" id="pick-list-btn" onclick="pickFilesToList()">
                     <i class="material-icons">list</i>
-                    List Files
+                    Pick files and folders
                 </button>
-                <div class="help-text">The files are listed in a new sheet, with empty Target Folder, New Name and Delete Confirm columns for the Operations tab.</div>
+                <div class="help-text">The picked items are listed in a new sheet, with empty Target Folder, New Name and Delete Confirm columns for the Operations tab. Select several items with Shift-click or Ctrl-click (Cmd-click on a Mac).</div>
+                <div class="help-text">A picked folder is listed without its contents. To list the files in a folder, open the folder in the picker and select them.</div>
             </div>
         </div>
 
         <div id="operations-tab" class="tab-content">
-            <div class="info">Operations use the active sheet: one row per file, with its File ID (as written by List Files). Only rows you fill in are changed, and you see the exact list before anything happens.</div>
+            <div class="info">Operations use the active sheet: one row per file, with its File ID (as written by List Files). FileFlow can change only files and folders you picked or that it created. Only rows you fill in are changed, and you see the exact list before anything happens.</div>
             <div class="operations-grid">
                 <button type="button" class="operation-card" data-operation="move" onclick="selectOperation('move')">
                     <i class="material-icons">drive_file_move</i><br>Move Files
@@ -147,7 +115,14 @@
                     <div class="form-group">
                         <label class="form-label" for="target-folder-column">Target Folder Column:</label>
                         <input type="text" class="form-input operation-field" id="target-folder-column" value="Target Folder">
-                        <div class="help-text">Folder IDs or links. Rows without a target folder are skipped.</div>
+                        <div class="help-text">IDs or links of folders you picked or that FileFlow created. Rows without a target folder are skipped.</div>
+                    </div>
+                    <div class="form-group">
+                        <button type="button" class="btn btn-secondary btn-full" id="pick-target-btn" onclick="pickTargetFolder()">
+                            <i class="material-icons">folder_open</i>
+                            Pick target folder
+                        </button>
+                        <div class="help-text">Select the rows of the files in the sheet first: the picked folder's ID is written into their target folder cells.</div>
                     </div>
                 </div>
                 <div id="rename-config" class="hidden">
@@ -168,7 +143,7 @@
                     <div id="operation-confirm-text"></div>
                     <ol class="confirm-list" id="operation-confirm-items"></ol>
                     <ul class="confirm-problems hidden" id="operation-confirm-problems"></ul>
-                    <div class="browser-actions">
+                    <div class="button-row">
                         <button type="button" class="btn btn-danger btn-small" id="confirm-run-btn" onclick="runOperation()">Yes, Run It</button>
                         <button type="button" class="btn btn-secondary btn-small" onclick="cancelOperation()">Cancel</button>
                     </div>
@@ -185,7 +160,7 @@
         </div>
 
         <div id="organize-tab" class="tab-content">
-            <div class="info">Creates the folders named in the active sheet, one per row. Use / for nested folders (for example Clients/Acme). Folders that already exist are reused.</div>
+            <div class="info">Creates the folders named in the active sheet, one per row. Use / for nested folders (for example Clients/Acme). Rows that already have a Folder ID are skipped, so running it again creates no duplicates.</div>
             <div class="form-group">
                 <label class="form-label" for="folder-name-column">Folder Name Column:</label>
                 <input type="text" class="form-input" id="folder-name-column" value="Folder Name">
@@ -193,14 +168,14 @@
             <div class="form-group">
                 <label class="form-label" for="parent-folder-column">Parent Folder Column (optional):</label>
                 <input type="text" class="form-input" id="parent-folder-column" value="Parent Folder ID">
-                <div class="help-text">A folder ID or link per row. Empty cells use the folder below.</div>
+                <div class="help-text">Rows with an empty parent are created in My Drive. A parent must be a folder you picked or that FileFlow created.</div>
             </div>
             <div class="form-group">
-                <label class="form-label" for="default-parent">Create in (leave empty for My Drive):</label>
-                <div class="input-group">
-                    <input type="text" class="form-input" id="default-parent" placeholder="Folder link or ID">
-                    <button type="button" class="btn btn-secondary btn-small" onclick="openBrowser('default-parent')">Browse</button>
-                </div>
+                <button type="button" class="btn btn-secondary btn-full" id="pick-parent-btn" onclick="pickParentFolder()">
+                    <i class="material-icons">folder_open</i>
+                    Pick parent folder
+                </button>
+                <div class="help-text">Select the rows in the sheet first: the picked folder's ID is written into their parent cells (the column is added when it is missing).</div>
             </div>
             <div class="form-group">
                 <button type="button" class="btn btn-primary btn-full" id="create-btn" onclick="createFolders()">
@@ -224,8 +199,6 @@
         };
         let selectedOperation = null;
         let pendingPlan = null;
-        let browserTarget = null;
-        let browserFolder = { id: '', parentId: '', isRoot: true };
         let busy = false;
         let messageTimer = null;
 
@@ -241,96 +214,42 @@
         function switchTab(tabName) {
             document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === tabName));
             document.querySelectorAll('.tab-content').forEach(content => content.classList.toggle('active', content.id === tabName + '-tab'));
-            closeBrowser();
             cancelOperation();
         }
 
         function setBusy(value) {
             busy = value;
-            ['list-btn', 'execute-btn', 'confirm-run-btn', 'create-btn'].forEach(id => {
+            ['pick-list-btn', 'pick-target-btn', 'pick-parent-btn', 'execute-btn', 'confirm-run-btn', 'create-btn'].forEach(id => {
                 el(id).disabled = value;
             });
         }
 
-        // Folder browser
-        function openBrowser(targetId) {
-            browserTarget = targetId;
-            loadFolder(el(targetId).value.trim());
-        }
-
-        function loadFolder(folder) {
-            el('folder-browser').classList.remove('hidden');
-            el('browser-list').innerHTML = '<div class="muted" style="padding: 8px;">Loading folders...</div>';
-            google.script.run
-                .withSuccessHandler(renderFolder)
-                .withFailureHandler(error => {
-                    el('browser-list').innerHTML = '';
-                    onServerError(error);
-                })
-                .browseFolder({ folder: folder });
-        }
-
-        function renderFolder(result) {
-            if (!result.success) {
-                el('browser-list').innerHTML = '';
-                showMessage(result.error, 'error');
-                return;
-            }
-            browserFolder = result;
-            el('browser-title').textContent = result.name;
-            el('browser-up').disabled = result.isRoot;
-            const list = el('browser-list');
-            list.textContent = '';
-            if (!result.subfolders.length) {
-                list.innerHTML = '<div class="muted" style="padding: 8px;">No subfolders.</div>';
-                return;
-            }
-            result.subfolders.forEach(folder => {
-                const row = document.createElement('button');
-                row.type = 'button';
-                row.className = 'folder-row';
-                row.textContent = folder.name;
-                row.addEventListener('click', () => loadFolder(folder.id));
-                list.appendChild(row);
-            });
-        }
-
-        function browseUp() {
-            if (!browserFolder.isRoot) loadFolder(browserFolder.parentId);
-        }
-
-        function useBrowsedFolder() {
-            if (browserTarget) el(browserTarget).value = browserFolder.isRoot ? '' : browserFolder.id;
-            showMessage('Folder chosen: ' + browserFolder.name, 'success');
-            closeBrowser();
-        }
-
-        function closeBrowser() {
-            el('folder-browser').classList.add('hidden');
-        }
-
-        // List
-        function listFiles() {
+        // Google Picker: the server opens it in a dialog, which lists the picked items or writes
+        // the picked folder into the selected rows. The result appears in the spreadsheet.
+        function openPicker(request) {
             if (busy) return;
-            const config = {
-                folder: el('folder-id').value.trim(),
-                includeSubfolders: el('include-subfolders').checked,
-                fileTypes: el('file-types').value.trim(),
-                maxItems: Number(el('max-items').value)
-            };
             setBusy(true);
-            showMessage('Listing files. Large folders can take a few minutes...', 'info', true);
             google.script.run
                 .withSuccessHandler(result => {
                     setBusy(false);
-                    if (result.success) {
-                        showMessage(result.message, result.truncated ? 'warning' : 'success');
-                    } else {
-                        showMessage(result.error, 'error');
-                    }
+                    if (result.success) showMessage(result.message, 'info');
+                    else showMessage(result.error, 'error');
                 })
                 .withFailureHandler(onServerError)
-                .listFilesToSheet(config);
+                .showPicker(request);
+        }
+
+        function pickFilesToList() {
+            openPicker({ purpose: 'list', fileTypes: el('file-types').value.trim() });
+        }
+
+        function pickTargetFolder() {
+            cancelOperation();
+            openPicker({ purpose: 'target', column: el('target-folder-column').value.trim(), idColumn: el('file-id-column').value.trim() });
+        }
+
+        function pickParentFolder() {
+            openPicker({ purpose: 'parent', column: el('parent-folder-column').value.trim(), nameColumn: el('folder-name-column').value.trim() });
         }
 
         // Operations
@@ -431,8 +350,7 @@
             if (busy) return;
             const config = {
                 folderNameColumn: el('folder-name-column').value.trim(),
-                parentFolderColumn: el('parent-folder-column').value.trim(),
-                defaultParent: el('default-parent').value.trim()
+                parentFolderColumn: el('parent-folder-column').value.trim()
             };
             setBusy(true);
             el('organize-results').innerHTML = '';

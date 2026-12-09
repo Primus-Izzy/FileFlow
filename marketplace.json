@@ -1,51 +1,61 @@
 {
   "name": "FileFlow",
-  "tagline": "List, move, copy, rename and trash Google Drive files from a spreadsheet",
-  "shortDescription": "List any Google Drive folder in a sheet, then move, copy, rename or trash the files you mark in bulk after checking the exact list, and create folders from a list.",
-  "description": "FileFlow turns Google Sheets into a control panel for Google Drive. List the files and subfolders of any folder, or all of My Drive, in a new sheet: names, links, readable types, sizes, last updated dates, owners and folder paths. Filter by type and choose folders by browsing instead of copying IDs.\n\nThe listing comes with Target Folder, New Name and Delete Confirm columns. Fill them in for the files you want to change, then move, copy, rename or move them to the trash in one run.\n\nBefore anything changes, FileFlow looks every filled-in row up in Drive and shows the exact list of items, by their names in Drive, with their destination or new name and any rows that have a problem. Only the items in that list are changed, and only after you confirm: a row filled in or changed after the confirmation is left alone. Trashing a folder is announced together with its contents, and one confirmation covers at most 200 items. The result of every row is written to the sheet, including the reason when a row fails.\n\nCreate whole folder structures from a list of names, with slashes for nested folders. Existing folders are reused, so running it again never creates duplicates, and the new folder IDs are written back to your sheet.\n\nFileFlow moves items to the Drive trash instead of deleting them, never clears an existing sheet and never reads file contents. It works in your Google account and has no server of its own.",
+  "tagline": "List the Drive files you pick, then move, copy, rename or trash them in bulk",
+  "shortDescription": "Pick Google Drive files and folders to list them in a sheet, move, copy, rename or trash the ones you mark after checking the exact list, and create folders from a list.",
+  "description": "FileFlow turns Google Sheets into a control panel for your Google Drive files. Pick files and folders in the Google file picker, several at once, and FileFlow lists them in a new sheet: names, links, readable types, sizes, last updated dates, owners and parent folders. An optional type filter keeps only the kinds of files you want.\n\nFileFlow only works with what you pick. It can open the files and folders you select in the picker and the folders it creates itself, and nothing else in your Drive: it cannot browse or search your Drive. Picking a folder lets FileFlow move, rename or trash it, move or copy picked files into it and create folders in it; to work with the files inside a folder, open it in the picker and select them.\n\nThe listing comes with Target Folder, New Name and Delete Confirm columns. Fill them in for the files you want to change (select rows and pick a target folder to fill in Target Folder), then move, copy, rename or move them to the trash in one run.\n\nBefore anything changes, FileFlow looks every filled-in row up in Drive and shows the exact list of items, by their names in Drive, with their destination or new name and any rows that have a problem. Only the items in that list are changed, and only after you confirm: a row filled in or changed after the confirmation is left alone. Trashing a folder is announced together with its contents, and one confirmation covers at most 200 items. The result of every row is written to the sheet, including the reason when a row fails or is left out.\n\nCreate whole folder structures from a list of names, with slashes for nested folders, in My Drive or in a folder you pick. The new folder IDs are written back to your sheet, rows that already have one are skipped so a second run creates no duplicates, and the new folders can be used as target folders right away.\n\nFileFlow moves items to the Drive trash instead of deleting them, never clears an existing sheet and never reads file contents. It works in your Google account and has no server of its own.",
   "category": "Office applications",
   "features": [
-    "List a Drive folder (and subfolders) or all of My Drive in a new sheet",
-    "Readable file types, sizes, dates, owners and folder paths",
-    "Type filter, item limit and a folder browser",
+    "Pick files and folders in the Google file picker and list them in a new sheet",
+    "Works only with the items you pick and the folders it creates (drive.file)",
+    "Readable file types, sizes, dates, owners and parent folders, with an optional type filter",
     "Bulk move, copy, rename and move to trash from the sheet",
+    "Pick a target folder for the selected rows instead of copying folder IDs",
     "The exact list of items, by their Drive names, before anything changes",
     "Only confirmed items change; rows edited after the confirmation are left alone",
     "Trashing a folder is announced with its contents; up to 200 items per confirmation",
     "Rows already done are skipped, so a copy is never made twice",
-    "A result for every row, with the reason for failures",
-    "Create nested folders from a list, reusing existing folders, with IDs written back",
+    "A result for every row, with a plain reason when a row fails or is left out",
+    "Create nested folders from a list, in My Drive or a picked folder, with IDs written back and no duplicates on a second run",
     "Never clears existing sheets; trash instead of permanent deletion"
   ],
   "howToUse": [
     "Open a spreadsheet and choose Extensions > FileFlow > Open File Manager.",
-    "On the List Files tab, browse to a folder (or leave it empty for My Drive) and click List Files.",
-    "In the new sheet, fill in Target Folder, New Name or Delete Confirm (DELETE) for the files to change.",
+    "On the List Files tab, click Pick files and folders, select the items in the Google file picker (Shift-click or Ctrl-click for several; open a folder to select the files inside it) and click Select. They are listed in a new sheet.",
+    "In the new sheet, fill in Target Folder, New Name or Delete Confirm (DELETE) for the files to change. To fill in Target Folder, select the rows and click Pick target folder on the Operations tab.",
     "On the Operations tab, choose Move, Copy, Rename or Move to Trash and click Execute Operation; check the list of items and click Yes, Run It.",
-    "To create folders, list their names in a Folder Name column and click Create Folders on the Organize tab."
+    "To create folders, list their names in a Folder Name column and click Create Folders on the Organize tab (select rows and click Pick parent folder to create them in another folder than My Drive)."
   ],
   "scopes": [
     {
       "scope": "https://www.googleapis.com/auth/spreadsheets.currentonly",
-      "why": "Writes file listings to new sheets and reads and updates the operation columns (File ID, Target Folder, New Name, Delete Confirm, Folder Name, results) in the spreadsheet where the add-on is used. It cannot access any other spreadsheet."
+      "why": "Writes listings of the picked items to new sheets and reads and updates the operation columns (File ID, Target Folder, New Name, Delete Confirm, Folder Name, Parent Folder ID, Folder ID, results) in the spreadsheet where the add-on is used. It cannot access any other spreadsheet."
     },
     {
       "scope": "https://www.googleapis.com/auth/script.container.ui",
-      "why": "Shows the FileFlow menu, the File Manager sidebar, prompts and result messages inside Google Sheets."
+      "why": "Shows the FileFlow menu, the File Manager sidebar, the Google file picker window and result messages inside Google Sheets."
     },
     {
-      "scope": "https://www.googleapis.com/auth/drive",
-      "why": "Lists the files and folders in the Drive folders the user chooses; moves, copies, renames and trashes the items the user confirms; and creates folders. These are files the user already has in Drive, which the narrower drive.file scope does not cover. FileFlow changes only the items listed in a confirmation the user accepted, and never reads file contents."
+      "scope": "https://www.googleapis.com/auth/drive.file",
+      "why": "Opens only the Drive files and folders the user picks in the Google file picker, and the folders FileFlow creates: lists them, moves, copies, renames and trashes the items the user confirms, and creates folders. FileFlow cannot see, search or change any other file in the user's Drive, and it never reads file contents."
     }
   ],
   "dataUse": [
-    "FileFlow reads the metadata of the Drive folders the user lists (file and folder names, IDs, links, types, sizes, last updated dates, owner email addresses and folder paths) and writes it to new sheets in the spreadsheet where it is used.",
+    "FileFlow reads the metadata of the Drive items the user picks in the Google file picker (file and folder names, IDs, links, types, sizes, last updated dates, owner email addresses and parent folders) and writes it to new sheets in the spreadsheet where it is used. It cannot see any other Drive item.",
     "It changes Drive items (move, copy, rename, move to trash, create folders) only when the user confirms an operation, and only the items listed in that confirmation.",
+    "To show the user's Drive in the file picker, FileFlow hands the picker a short-lived OAuth access token in the picker window only; the token is not stored, logged or written anywhere. The window sends FileFlow only the ID, name, type and link of each picked item.",
     "File contents are never read, copied elsewhere or sent anywhere.",
-    "No data is stored outside the user's spreadsheet and Drive; FileFlow has no server of its own and uses no analytics or tracking.",
+    "No data is stored outside the user's spreadsheet and Drive; FileFlow has no server of its own and uses no analytics or tracking. The publisher's picker API key and Cloud project number are kept in the script's properties.",
     "The sidebar loads the Roboto font and Material Icons from Google Fonts; no spreadsheet or Drive data is included in these requests."
   ],
   "externalServices": [
+    {
+      "host": "apis.google.com",
+      "why": "Google's script loader for the Google Picker, loaded by the file picker window (Google's own service; the window passes it the user's access token so the picker can show the user's Drive)."
+    },
+    {
+      "host": "docs.google.com",
+      "why": "The Google Picker itself, shown by Google inside the file picker window."
+    },
     {
       "host": "fonts.googleapis.com",
       "why": "Roboto font and Material Icons stylesheets loaded by the sidebar (static files, no user data sent)."
@@ -58,22 +68,22 @@
   "keywords": [
     "Google Drive",
     "file manager",
+    "file picker",
     "list files",
     "bulk rename",
     "move files",
     "copy files",
     "bulk trash",
     "folder structure",
-    "Drive inventory",
     "file organization",
     "Google Sheets add-on"
   ],
   "screenshot": {
     "open": "showSidebar",
-    "sheet": "Files - Clients (example)",
+    "sheet": "Picked Files",
     "setup": [
       {
-        "eval": "(function () { SpreadsheetApp.getActive().rename('Drive inventory (example)'); var clients = DriveApp.createFolder('Clients (example)'); var acme = clients.createFolder('Acme (example)'); var globex = clients.createFolder('Globex (example)'); var archive = DriveApp.createFolder('Archive 2025 (example)'); clients.createFile('Client list (example).xlsx', 'x'.repeat(18432), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); acme.createFile('Acme contract (example).pdf', 'x'.repeat(245760), 'application/pdf'); acme.createFile('Acme invoice 0042 (example).pdf', 'x'.repeat(88064), 'application/pdf'); acme.createFile('Kickoff notes (example)', '', 'application/vnd.google-apps.document'); globex.createFile('Globex proposal (example).docx', 'x'.repeat(53248), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); globex.createFile('Budget forecast (example)', '', 'application/vnd.google-apps.spreadsheet'); globex.createFile('Logo (example).png', 'x'.repeat(30720), 'image/png'); var listed = listFilesToSheet({ folder: clients.getId(), includeSubfolders: true, maxItems: 500 }); var sheet = SpreadsheetApp.getActive().getSheetByName(listed.sheetName); var values = sheet.getDataRange().getValues(); for (var r = 1; r < values.length; r++) { if (/^Acme (contract|invoice)/.test(values[r][0])) sheet.getRange(r + 1, 12).setValue(archive.getId()); } })()"
+        "eval": "(function () { SpreadsheetApp.getActive().rename('Drive inventory (example)'); var clients = DriveApp.createFolder('Clients (example)'); var acme = clients.createFolder('Acme (example)'); var globex = clients.createFolder('Globex (example)'); var archive = DriveApp.createFolder('Archive 2025 (example)'); var picked = [clients.createFile('Client list (example).xlsx', 'x'.repeat(18432), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'), acme, acme.createFile('Acme contract (example).pdf', 'x'.repeat(245760), 'application/pdf'), acme.createFile('Acme invoice 0042 (example).pdf', 'x'.repeat(88064), 'application/pdf'), acme.createFile('Kickoff notes (example)', '', 'application/vnd.google-apps.document'), globex, globex.createFile('Globex proposal (example).docx', 'x'.repeat(53248), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'), globex.createFile('Budget forecast (example)', '', 'application/vnd.google-apps.spreadsheet'), globex.createFile('Logo (example).png', 'x'.repeat(30720), 'image/png')].map(function (item) { return { id: item.getId(), name: item.getName(), mimeType: '', url: item.getUrl() }; }); var listed = usePickedItems({ purpose: 'list' }, picked); var sheet = SpreadsheetApp.getActive().getSheetByName(listed.sheetName); var values = sheet.getDataRange().getValues(); for (var r = 1; r < values.length; r++) { sheet.getRange(r + 1, 9).setValue(String(values[r][8]).replace(/^My Drive\\/Clients \\(example\\)\\/?/, '')); if (/^Acme (contract|invoice)/.test(values[r][0])) sheet.getRange(r + 1, 12).setValue(archive.getId()); } })()"
       }
     ],
     "clicks": [
